@@ -1,14 +1,19 @@
 name: "PR Labeler"
 on:
-  pull_request:
+  pull_request_target:
     types: [ opened, reopened, edited ]
 
 jobs:
   pr-labeler:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      # issues: write lets the action create a label that does not exist yet, for example release.
+      issues: write
+      pull-requests: write
     steps:
-      - uses: TimonVS/pr-labeler-action@v5
+      # No checkout: with pull_request_target, actions/labeler reads the config from the base branch through the API,
+      # so no code from the pull request runs.
+      - uses: actions/labeler@v7
         with:
-          configuration-path: .github/pr-labeler.yml # optional, .github/pr-labeler.yml is the default value
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          configuration-path: .github/pr-labeler.yml
